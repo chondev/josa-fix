@@ -2,6 +2,13 @@
 
 이 프로젝트의 주요 변경 사항은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/) 형식을 따르며, 버전은 [Semantic Versioning](https://semver.org/lang/ko/) 기준으로 관리합니다.
 
+## [0.1.1] - 2026-12-23
+
+기능 변경은 없습니다.
+
+### Changed
+- 버전 태그를 푸시하면 테스트 후 npm에 자동으로 공개
+
 ## [0.1.0] - 2026-12-23
 
 첫 공개 버전입니다.

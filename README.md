@@ -9,10 +9,10 @@
 웹페이지에는 `<script>`로 넣습니다. 전역 이름은 `JosaFix`입니다.
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/josa-fix@0.1.0/dist/josa-fix.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/josa-fix@0.1.1/dist/josa-fix.min.js"></script>
 ```
 
-unpkg 주소는 `https://unpkg.com/josa-fix@0.1.0/dist/josa-fix.min.js`입니다. 외부 주소를 쓸 수 없는 환경에서는 이 파일을 내려받아 서버에 두고 씁니다.
+unpkg 주소는 `https://unpkg.com/josa-fix@0.1.1/dist/josa-fix.min.js`입니다. 외부 주소를 쓸 수 없는 환경에서는 이 파일을 내려받아 서버에 두고 씁니다.
 
 npm으로도 설치할 수 있습니다.
 
