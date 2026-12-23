@@ -32,3 +32,8 @@
 - 기능 추가나 잘못된 변환 수정에는 해당 문장을 테스트로 함께 추가합니다.
 - 커밋 메시지는 짧은 명령형 Conventional Commits(`feat:`, `fix:`, `docs:`, `chore:`)를 사용합니다.
 - 공개 저장소이므로 기관명, 내부 주소, 자격 증명을 코드·테스트·문서에 넣지 않습니다.
+
+## Release
+
+- `package.json`, `package-lock.json`, `CHANGELOG.md`의 버전과 README·데모의 CDN 주소를 함께 갱신하고 `main`의 CI 통과를 확인합니다.
+- annotated tag(`vX.Y.Z`)를 푸시하면 `.github/workflows/publish.yml`이 테스트 후 npm에 **자동 공개**합니다. 공개한 버전은 같은 번호로 다시 올릴 수 없습니다.

@@ -1,0 +1,78 @@
+name: Publish
+
+# 버전 태그를 푸시하면 테스트 후 npm에 공개한다. npm의 신뢰할 게시자(OIDC)로 인증하므로 토큰을 저장하지 않는다.
+# npm 패키지 설정이 이 파일 이름을 참조하므로 이름을 바꾸지 않는다.
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+jobs:
+  check-version:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Check that the tag, package.json and CHANGELOG.md agree
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $version"
+            exit 1
+          fi
+          if ! grep -qF "## [$version]" CHANGELOG.md; then
+            echo "::error::CHANGELOG.md has no section for $version"
+            exit 1
+          fi
+
+  test:
+    needs: check-version
+    uses: ./.github/workflows/test.yml
+
+  pack:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Build and pack
+        run: npm ci && npm pack
+
+      - name: Upload package
+        uses: actions/upload-artifact@v7
+        with:
+          name: package
+          path: '*.tgz'
+          if-no-files-found: error
+
+  # 개발용 의존성의 코드가 공개 권한으로 실행되지 않도록, 만들어 둔 파일만 받아 공개한다.
+  publish:
+    needs: pack
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+
+      - name: Download package
+        uses: actions/download-artifact@v8
+        with:
+          name: package
+
+      - name: Publish to npm
+        run: npm publish ./*.tgz --ignore-scripts
