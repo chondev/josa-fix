@@ -2,7 +2,7 @@
 
 문장 속 `은(는)`, `을/를` 같은 표기를 앞 단어에 맞는 한국어 조사로 바꿔 주는 JavaScript 라이브러리입니다. 번들러 없이 `<script>` 한 줄로 쓰는 웹페이지를 우선 지원합니다.
 
-> **개발 중입니다.** 문자열 변환과 i18n 지원까지 구현했고 아직 npm에 공개하지 않았습니다. 화면 문구 변환은 다음 단계에서 추가합니다.
+> **개발 중입니다.** 아직 npm에 공개하지 않았습니다.
 
 ## 사용법
 
@@ -12,6 +12,9 @@
   // 문장 속 조사 표기 변환
   JosaFix.fix('홍길동은(는) 사과을/를 샀습니다'); // 홍길동은 사과를 샀습니다
 
+  // 화면 속 문구 변환
+  JosaFix.apply(document.querySelector('#message'));
+
   // 단어에 조사 붙이기
   JosaFix.attach('button', '을/를'); // button을
 
@@ -20,7 +23,28 @@
 </script>
 ```
 
-npm 패키지에서는 `import { fix, attach, addWords } from 'josa-fix'`로 씁니다.
+npm 패키지에서는 `import { fix, apply, attach, addWords } from 'josa-fix'`로 씁니다.
+
+### 화면 문구 변환
+
+`apply`는 지정한 영역의 텍스트만 바꿉니다. `innerHTML`을 다시 쓰지 않으므로 요소와 이벤트가 그대로 유지됩니다. `<b>홍길동</b>은(는)`처럼 태그로 나뉜 문구도 앞 단어를 찾아 처리합니다.
+
+서버에서 완성된 페이지는 `</body>` 바로 앞에서 실행합니다. 늦게 실행할수록 변환 전 표기가 잠깐 보일 수 있습니다.
+
+```html
+  <script src="josa-fix.min.js"></script>
+  <script>JosaFix.apply(document.body);</script>
+</body>
+```
+
+나중에 추가한 문구는 자동으로 바뀌지 않으므로, 추가한 뒤 그 요소에 `apply`를 다시 호출합니다.
+
+다음은 바꾸지 않습니다.
+
+- `script`, `style`, `code`, `pre`, `textarea`, 입력값, 편집 영역(`contenteditable`), `value`가 없는 `option`
+- `data-josa-ignore` 속성을 붙인 요소: `<p data-josa-ignore>은(는)</p>`
+- 선택자로 지정한 요소: `JosaFix.apply(document.body, { ignore: '.editor, .grammar' })`
+- `title`, `alt`, `placeholder`, `aria-label` 같은 속성값. 필요하면 `fix`로 직접 바꿉니다.
 
 ### i18n
 
@@ -75,6 +99,8 @@ Node.js 22 이상이 필요합니다.
 npm ci
 npm test       # 타입 검사, 빌드, 테스트
 npm run build  # dist/ 생성
+npx playwright install chromium firefox webkit
+npm run test:browser  # 실제 브라우저 테스트
 ```
 
 | 파일 | 용도 |

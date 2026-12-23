@@ -1,3 +1,4 @@
+import { applyTo } from './dom.js';
 import { addWord, findEnding } from './ending.js';
 import { isKorean } from './i18next.js';
 import { choose, LEADING_NOTATION, NOTATION } from './josa.js';
@@ -19,6 +20,18 @@ export function fix(text: string): string {
     const ending = findEnding(input, offset);
     return ending ? choose(notation, ending) : notation;
   });
+}
+
+/**
+ * 지정한 영역의 화면 문구에서 조사 표기를 바꾼다. 텍스트만 바꾸므로 요소와 이벤트는 그대로 유지된다.
+ * `code`, `pre`, 입력란, `data-josa-ignore`를 붙인 요소는 바꾸지 않는다.
+ *
+ * @param root 변환할 요소. 없으면(null) 아무 일도 하지 않는다.
+ * @param options.ignore 추가로 제외할 요소의 CSS 선택자
+ * @example apply(document.querySelector('#message'))
+ */
+export function apply(root: { readonly nodeType: number } | null | undefined, options?: { ignore?: string }): void {
+  if (root) applyTo(root as Node, options?.ignore);
 }
 
 /**

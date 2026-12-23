@@ -8,6 +8,7 @@
 - `src/josa.ts`: 조사 목록과 표기 규칙
 - `src/ending.ts`: 앞 단어를 찾아 끝소리를 판별 (괄호, 따옴표, 태그, 숫자, 한글)
 - `src/english.ts`: 영어 단어의 끝소리 규칙과 예외 단어
+- `src/dom.ts`: 화면 문구 변환. 제외 요소와 문단 경계 규칙
 - `src/i18next.ts`: i18next 후처리 플러그인. 요청한 언어가 아니라 문구가 실제로 나온 언어로 판단합니다.
 - `scripts/build.js`: `dist/` 생성 (esbuild, 타입은 `tsc`). `dist/`는 커밋하지 않습니다.
 - `test/*.test.js`: `node:test` 기반 테스트. 빌드된 `dist/`를 대상으로 실행합니다. `test/types/`는 배포되는 타입을 검사합니다.
@@ -24,6 +25,7 @@
 ## Verification
 
 - `npm test`로 타입 검사, 빌드, 테스트를 모두 실행합니다.
+- `src/dom.ts`를 바꾸면 `npm run test:browser`도 실행합니다. Chromium, Firefox, WebKit이 필요합니다(`npx playwright install`). 빌드한 뒤 `node --test test/browser/chromium.test.js`처럼 하나만 실행할 수 있습니다.
 - 기능 추가나 잘못된 변환 수정에는 해당 문장을 테스트로 함께 추가합니다.
 - 커밋 메시지는 짧은 명령형 Conventional Commits(`feat:`, `fix:`, `docs:`, `chore:`)를 사용합니다.
 - 공개 저장소이므로 기관명, 내부 주소, 자격 증명을 코드·테스트·문서에 넣지 않습니다.

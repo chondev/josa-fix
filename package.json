@@ -30,6 +30,7 @@
     "build": "node scripts/build.js",
     "typecheck": "tsc --noEmit",
     "test": "npm run typecheck && npm run build && tsc -p test/types && node --test \"test/*.test.js\"",
+    "test:browser": "npm run build && node --test \"test/browser/*.test.js\"",
     "prepack": "npm run build"
   },
   "keywords": [
@@ -59,6 +60,7 @@
     "i18next": "^27.2.16",
     "intl-messageformat": "^13.0.0",
     "node-polyglot": "^2.6.0",
+    "playwright": "^1.66.1",
     "typescript": "^7.1.2"
   }
 }

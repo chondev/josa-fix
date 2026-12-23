@@ -2,10 +2,11 @@ import { englishEnding } from './english.js';
 import type { Ending } from './josa.js';
 
 /** 앞 단어를 찾을 때 살펴보는 최대 길이. 긴 문서에서도 처리 시간이 늘지 않게 한다. */
-const MAX_LOOKBEHIND = 1000;
+export const MAX_LOOKBEHIND = 1000;
 
+/** 앞 단어가 이어지는 태그. 숫자는 react-i18next의 <1> 표기다. */
 const INLINE_TAG =
-  /^<\/?(?:\d+|a|abbr|b|bdi|bdo|big|cite|code|data|del|dfn|em|font|i|ins|kbd|label|mark|q|s|samp|small|span|strike|strong|sub|sup|time|tt|u|var|wbr)(?![\w-])/i;
+  /^(?:\d+|a|abbr|b|bdi|bdo|big|cite|code|data|del|dfn|em|font|i|ins|kbd|label|mark|q|s|samp|small|span|strike|strong|sub|sup|time|tt|u|var|wbr)$/i;
 
 const ENTITIES: Record<string, string> = {
   quot: '"', apos: "'", amp: '&', lt: '<', gt: '>', nbsp: ' ',
@@ -14,22 +15,32 @@ const ENTITIES: Record<string, string> = {
 
 const customWords = new Map<string, Ending>();
 
-/** 화면에 보이는 글자만 남긴다. 문단이 나뉘는 태그는 줄바꿈으로 바꿔 앞 문단의 단어와 이어지지 않게 한다. */
-function toPlainText(text: string): string {
+export function isInlineTag(name: string): boolean {
+  return INLINE_TAG.test(name);
+}
+
+/** 판별에 방해되는 문자를 정리한다. */
+function normalize(text: string): string {
   return text
+    // 전각 영문·숫자·기호
+    .replace(/[\uff01-\uff5e]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
+    // 보이지 않는 문자. 번역 라이브러리가 값 앞뒤에 넣는 방향 제어 문자를 포함한다.
+    .replace(/[\u200b-\u200f\u2060-\u2069\ufeff]/g, '');
+}
+
+/** HTML 문자열에서 화면에 보이는 글자만 남긴다. 문단이 나뉘는 태그는 줄바꿈으로 바꿔 앞 문단의 단어와 이어지지 않게 한다. */
+function toPlainText(text: string): string {
+  const plain = text
     .replace(/<\/?(?:[a-z]|\d+\/?>)[^<>]*>?/gi, (tag) => {
       if (!tag.endsWith('>')) return tag;
-      return INLINE_TAG.test(tag) ? '' : '\n';
+      return isInlineTag(/[a-z\d-]+/i.exec(tag)![0]) ? '' : '\n';
     })
     .replace(/&(?:#(\d{1,7})|#x([\da-f]{1,6})|([a-z]+));/gi, (entity, dec, hex, name) => {
       if (name) return ENTITIES[name.toLowerCase()] ?? entity;
       const code = dec ? parseInt(dec, 10) : parseInt(hex, 16);
       return code <= 0x10ffff ? String.fromCodePoint(code) : entity;
-    })
-    // 전각 영문·숫자·기호
-    .replace(/[\uff01-\uff5e]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
-    // 보이지 않는 문자. 번역 라이브러리가 값 앞뒤에 넣는 방향 제어 문자를 포함한다.
-    .replace(/[\u200b-\u200f\u2060-\u2069\ufeff]/g, '');
+    });
+  return normalize(plain);
 }
 
 function customEnding(text: string): Ending | undefined {
@@ -145,6 +156,11 @@ function plainEnding(text: string): Ending | null {
 /** `end` 바로 앞 단어의 끝소리. 판별할 수 없으면 null */
 export function findEnding(text: string, end = text.length): Ending | null {
   return plainEnding(toPlainText(text.slice(Math.max(0, end - MAX_LOOKBEHIND), end)));
+}
+
+/** 화면에서 읽은 글자의 끝소리. 태그나 이스케이프 표기로 보이는 글자도 그대로 읽는다. */
+export function findDisplayedEnding(text: string): Ending | null {
+  return plainEnding(normalize(text));
 }
 
 export function addWord(word: string, reading: string): void {
