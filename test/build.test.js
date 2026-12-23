@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import test from 'node:test';
 import vm from 'node:vm';
@@ -21,6 +21,7 @@ for (const file of ['josa-fix.js', 'josa-fix.min.js']) {
     const page = vm.createContext({ Josa: 'existing' });
     vm.runInContext(read(file), page);
     assert.equal(page.JosaFix.version, pkg.version);
+    assert.equal(page.JosaFix.fix('버튼(button)을/를 「학교」(으)로'), '버튼(button)을 「학교」로');
     assert.deepEqual(Object.keys(page).sort(), ['Josa', 'JosaFix']);
   });
 
@@ -31,6 +32,7 @@ for (const file of ['josa-fix.js', 'josa-fix.min.js']) {
 
 test('ESM과 CommonJS용 타입 파일이 있다', () => {
   for (const file of ['index.d.ts', 'index.d.cts']) {
-    assert.ok(existsSync(new URL(`../dist/${file}`, import.meta.url)), file);
+    assert.match(read(file), /function fix\(text: string\): string/);
+    assert.doesNotMatch(read(file), /^import|from '/m);
   }
 });

@@ -6,3 +6,7 @@
 
 ### Added
 - 프로젝트 기본 구조와 `<script>`, ESM, CommonJS, TypeScript 타입 빌드
+- `fix`: 문장 속 조사 표기 16종을 앞 단어에 맞게 변환
+- `attach`: 단어에 알맞은 조사 붙이기
+- `addWords`: 영어 단어 등의 발음 직접 지정
+- `i18next`: 한국어 문구에만 적용되는 i18next 후처리 플러그인

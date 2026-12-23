@@ -29,7 +29,7 @@
   "scripts": {
     "build": "node scripts/build.js",
     "typecheck": "tsc --noEmit",
-    "test": "npm run typecheck && npm run build && node --test \"test/*.test.js\"",
+    "test": "npm run typecheck && npm run build && tsc -p test/types && node --test \"test/*.test.js\"",
     "prepack": "npm run build"
   },
   "keywords": [
@@ -53,7 +53,12 @@
     "url": "https://github.com/chondev/josa-fix/issues"
   },
   "devDependencies": {
+    "@fluent/bundle": "^0.19.1",
+    "@intlify/core-base": "^11.5.3",
     "esbuild": "^0.28.2",
+    "i18next": "^27.2.16",
+    "intl-messageformat": "^13.0.0",
+    "node-polyglot": "^2.6.0",
     "typescript": "^7.1.2"
   }
 }
