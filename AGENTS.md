@@ -1,0 +1,25 @@
+# AGENTS.md
+
+`josa-fix` 저장소에서 작업하는 AI 에이전트 및 기여자를 위한 공통 지침입니다. 사용법은 `README.md`, 변경 이력은 `CHANGELOG.md`를 참고합니다.
+
+## Project Structure
+
+- `src/index.ts`: 공개 API 진입점. 여기서 export한 것이 전역 `JosaFix`와 npm 패키지에 그대로 노출됩니다.
+- `scripts/build.js`: `dist/` 생성 (esbuild, 타입은 `tsc`). `dist/`는 커밋하지 않습니다.
+- `test/*.test.js`: `node:test` 기반 테스트. 빌드된 `dist/`를 대상으로 실행합니다.
+
+## Design & Coding Invariants
+
+- 2-space 들여쓰기, kebab-case 파일명. 런타임 의존성은 추가하지 않습니다.
+- 최신 Chrome, Edge, Firefox, Safari를 지원합니다. IE11은 제외합니다.
+- 전역에는 `JosaFix`만 추가합니다. `window.Josa`는 기존 Josa.js가 쓰므로 건드리지 않습니다.
+- 한국어 조사에만 집중합니다. 영어 문법, 형태소 분석, 맞춤법 검사는 다루지 않습니다.
+- 앞 단어를 판별할 수 없으면 추측하지 않고 원래 표기를 그대로 둡니다.
+- 화면 문구는 텍스트 노드만 바꾸고 `innerHTML`을 다시 쓰지 않습니다.
+
+## Verification
+
+- `npm test`로 타입 검사, 빌드, 테스트를 모두 실행합니다.
+- 기능 추가나 잘못된 변환 수정에는 해당 문장을 테스트로 함께 추가합니다.
+- 커밋 메시지는 짧은 명령형 Conventional Commits(`feat:`, `fix:`, `docs:`, `chore:`)를 사용합니다.
+- 공개 저장소이므로 기관명, 내부 주소, 자격 증명을 코드·테스트·문서에 넣지 않습니다.
