@@ -11,6 +11,7 @@
 - `src/dom.ts`: 화면 문구 변환. 제외 요소와 문단 경계 규칙
 - `src/i18next.ts`: i18next 후처리 플러그인. 요청한 언어가 아니라 문구가 실제로 나온 언어로 판단합니다.
 - `scripts/build.js`: `dist/` 생성 (esbuild, 타입은 `tsc`). `dist/`는 커밋하지 않습니다.
+- `demo/`: 데모 페이지. `npm run build` 후 `demo/index.html`을 열면 되고, `main`에 푸시하면 `.github/workflows/pages.yml`이 GitHub Pages에 올립니다.
 - `test/*.test.js`: `node:test` 기반 테스트. 빌드된 `dist/`를 대상으로 실행합니다. `test/types/`는 배포되는 타입을 검사합니다.
 
 ## Design & Coding Invariants

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>josa-fix: 앞 단어에 맞는 조사로 바꾸기</title>
+  <meta name="description" content="은(는), 을/를 같은 표기를 앞 단어에 맞는 한국어 조사로 바꿔 주는 JavaScript 라이브러리입니다. 문장을 직접 넣어 확인해 보세요.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23c4271d'/%3E%3Cpath d='M8 9h16M16 9v7M7 17h18M10 21v4h13' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <a class="top__name" href="#main">josa-fix</a>
+    <a href="https://github.com/chondev/josa-fix">GitHub에서 보기</a>
+  </header>
+
+  <main id="main">
+    <section class="try" aria-labelledby="try-title">
+      <h1 id="try-title">앞 단어에 맞는 조사로 바꿔 줍니다</h1>
+
+      <div class="try__input">
+        <label for="source">조사를 <span data-josa-ignore>은(는), 을/를</span>처럼 적은 문장</label>
+        <textarea id="source" rows="2" maxlength="200" spellcheck="false">홍길동은(는) 사과을/를 샀습니다</textarea>
+      </div>
+
+      <div class="paper" id="paper" aria-hidden="true"></div>
+      <p class="visually-hidden" id="result" role="status"></p>
+
+      <div class="try__actions">
+        <button class="button button--main" id="copy" type="button">바뀐 문장 복사</button>
+        <span id="copied" role="status"></span>
+      </div>
+
+      <h2 class="try__examples-title" id="examples-title">다른 문장 넣어 보기</h2>
+      <ul class="examples" id="examples" aria-labelledby="examples-title">
+        <li><button class="button" type="button">서울(으)로 가서 3번(으)로 환승</button></li>
+        <li><button class="button" type="button">HTML과(와) API은(는) 다릅니다</button></li>
+        <li><button class="button" type="button">사과(apple)이/가 "책"보다 쌉니다</button></li>
+        <li><button class="button" type="button">길이/가로 비율은/는 그대로</button></li>
+      </ul>
+    </section>
+
+    <section class="part" aria-labelledby="page-title">
+      <div class="part__text">
+        <h2 id="page-title">이미 만든 화면도 그대로</h2>
+        <p>태그로 나뉜 문구에서도 앞 단어를 찾습니다. 텍스트만 바꾸므로 버튼의 이벤트와 입력값은 남아 있습니다.</p>
+        <button class="button button--main" id="apply" type="button">화면 문구 바꾸기</button>
+      </div>
+      <div class="screen" id="screen">
+        <p><strong>김하늘</strong>이(가) <a href="#screen">여행 사진.zip</a>을(를) 공유했습니다.</p>
+        <p><strong>박서준</strong>와(과) <strong>button</strong>을/를 함께 고쳤습니다.</p>
+        <p>장바구니에 <strong>연필</strong>이(가) 있습니다. <strong>10,000</strong>을(를) 결제할까요?</p>
+        <p data-josa-ignore>제외한 문구: 받침이 있으면 <strong>책</strong>은(는)</p>
+      </div>
+    </section>
+
+    <section class="part" aria-labelledby="sound-title">
+      <div class="part__text">
+        <h2 id="sound-title">읽는 소리에 맞춥니다</h2>
+        <p>숫자와 영어도 한국어로 읽었을 때의 끝소리를 봅니다. 알 수 없으면 추측하지 않고 원래 표기를 남깁니다.</p>
+      </div>
+      <div class="table" role="region" aria-labelledby="sound-title" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">단어</th><th scope="col">읽는 소리</th><th scope="col" data-josa="은(는)">은/는</th><th scope="col" data-josa="을(를)">을/를</th><th scope="col" data-josa="(으)로">(으)로</th></tr></thead>
+          <tbody id="sounds">
+            <tr><th scope="row">학교</th><td>학교</td></tr>
+            <tr><th scope="row">서울</th><td>서울</td></tr>
+            <tr><th scope="row">3</th><td>삼</td></tr>
+            <tr><th scope="row">50%</th><td>오십 퍼센트</td></tr>
+            <tr><th scope="row">button</th><td>버튼</td></tr>
+            <tr><th scope="row">HTML</th><td>에이치티엠엘</td></tr>
+            <tr><th scope="row">😀</th><td>알 수 없음</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="part" aria-labelledby="use-title">
+      <div class="part__text">
+        <h2 id="use-title">내 페이지에 넣기</h2>
+        <p><code>&lt;/body&gt;</code> 바로 앞에 넣으면 페이지의 문구가 바뀝니다. npm 패키지와 i18next 플러그인 사용법은 <a href="https://github.com/chondev/josa-fix#readme">README</a>에 있습니다.</p>
+      </div>
+      <pre class="code"><code>&lt;script src="https://cdn.jsdelivr.net/npm/josa-fix@0.1.0/dist/josa-fix.min.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  JosaFix.apply(document.body);
+&lt;/script&gt;</code></pre>
+    </section>
+  </main>
+
+  <footer class="bottom">MIT 라이선스로 자유롭게 쓸 수 있습니다. 최신 Chrome, Edge, Firefox, Safari를 지원합니다.</footer>
+
+  <script src="josa-fix.min.js"></script>
+  <script src="demo.js"></script>
+</body>
+</html>

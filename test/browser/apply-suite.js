@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { after, before, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+const demo = new URL('../../demo/index.html', import.meta.url).href;
 const script = fileURLToPath(new URL('../../dist/josa-fix.min.js', import.meta.url));
 
 // [이름, 변환 전, 변환 후]
@@ -162,6 +163,36 @@ export function testApply(browserType) {
       assert.equal(await eucKr.textContent('p'), '사과는 학교로');
       assert.deepEqual(errors, []);
       await eucKr.close();
+    });
+
+    test('데모 페이지가 파일로 열어도 동작한다', async () => {
+      const page = await browser.newPage({ viewport: { width: 320, height: 640 } });
+      const errors = [];
+      page.on('pageerror', (error) => errors.push(error));
+      await page.goto(demo);
+      const josa = () => page.locator('.paper__cell--josa').allTextContents();
+      assert.equal(await page.textContent('#result'), '홍길동은 사과를 샀습니다');
+      assert.deepEqual(await josa(), ['은', '를']);
+
+      await page.click('#examples button >> nth=0');
+      assert.equal(await page.textContent('#result'), '서울로 가서 3번으로 환승');
+      assert.deepEqual(await josa(), ['로', '으', '로']);
+      await page.fill('#source', '작가(이)라고 길이/가로');
+      assert.equal(await page.textContent('#result'), '작가라고 길이/가로');
+      assert.deepEqual(await josa(), ['라']);
+
+      const before = await page.innerHTML('#screen');
+      await page.click('#apply');
+      assert.match(await page.textContent('#screen'), /김하늘이 여행 사진\.zip을 공유/);
+      assert.match(await page.textContent('#screen'), /책은\(는\)/);
+      await page.click('#apply');
+      assert.equal(await page.innerHTML('#screen'), before);
+
+      assert.deepEqual(await page.locator('#sounds tr >> nth=1').locator('td').allTextContents(), ['서울', '서울은', '서울을', '서울로']);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      assert.ok(overflow <= 0, '좁은 화면에서 가로로 넘치지 않는다');
+      assert.deepEqual(errors, []);
+      await page.close();
     });
 
     test('큰 문서도 빠르게 처리한다', async () => {

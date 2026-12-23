@@ -54,4 +54,6 @@ execFileSync(
 for (const file of await readdir(dist)) {
   if (file.endsWith('.d.ts') && file !== 'index.d.ts') await rm(path.join(dist, file));
 }
+// 데모 페이지는 파일로 바로 열어도 동작하도록 같은 폴더의 파일을 쓴다.
+await copyFile(path.join(dist, 'josa-fix.min.js'), path.join(root, 'demo', 'josa-fix.min.js'));
 await copyFile(path.join(dist, 'index.d.ts'), path.join(dist, 'index.d.cts'));

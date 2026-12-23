@@ -2,7 +2,28 @@
 
 문장 속 `은(는)`, `을/를` 같은 표기를 앞 단어에 맞는 한국어 조사로 바꿔 주는 JavaScript 라이브러리입니다. 번들러 없이 `<script>` 한 줄로 쓰는 웹페이지를 우선 지원합니다.
 
-> **개발 중입니다.** 아직 npm에 공개하지 않았습니다.
+[데모 페이지](https://chondev.github.io/josa-fix/)에서 문장을 직접 넣어 볼 수 있습니다.
+
+## 설치
+
+웹페이지에는 `<script>`로 넣습니다. 전역 이름은 `JosaFix`입니다.
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/josa-fix@0.1.0/dist/josa-fix.min.js"></script>
+```
+
+unpkg 주소는 `https://unpkg.com/josa-fix@0.1.0/dist/josa-fix.min.js`입니다. 외부 주소를 쓸 수 없는 환경에서는 이 파일을 내려받아 서버에 두고 씁니다.
+
+npm으로도 설치할 수 있습니다.
+
+```sh
+npm install josa-fix
+```
+
+```js
+import { fix, apply, attach, addWords } from 'josa-fix'; // ESM
+const { fix } = require('josa-fix');                     // CommonJS
+```
 
 ## 사용법
 
@@ -22,8 +43,6 @@
   JosaFix.addWords({ LaTeX: '레이텍' });
 </script>
 ```
-
-npm 패키지에서는 `import { fix, apply, attach, addWords } from 'josa-fix'`로 씁니다.
 
 ### 화면 문구 변환
 

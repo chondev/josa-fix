@@ -1,5 +1,6 @@
 node_modules/
 dist/
+demo/josa-fix.min.js
 *.tgz
 .env
 .env.*
