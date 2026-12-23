@@ -9,8 +9,8 @@ interface Resolved {
  */
 function usedLanguage(key: string | string[], options: any, translator: any): string | undefined {
   const resolved: Resolved | undefined = options?.i18nResolved ?? translator?.resolve?.(key, options);
-  // 번역이 아예 없어 기본값이나 키가 나온 경우에는 요청한 언어를 따른다.
-  if (resolved?.res !== undefined && resolved.usedLng) return resolved.usedLng;
+  // 번역이 없거나 비어 있어 기본값이나 키가 나온 경우에는 요청한 언어를 따른다.
+  if (resolved?.res != null && resolved.res !== '' && resolved.usedLng) return resolved.usedLng;
   return options?.lng ?? translator?.language;
 }
 

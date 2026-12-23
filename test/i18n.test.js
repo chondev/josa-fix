@@ -71,6 +71,14 @@ for (const postProcessPassResolved of [false, true]) {
     assert.equal(ko.t('enOnly', { name }), 'English 사과은(는)');
     assert.equal(ko.t('none', { name, defaultValue: '{{name}}은(는) 기본값' }), '사과는 기본값');
 
+    for (const empty of ['', null]) {
+      const missing = await create({
+        lng: 'ko', fallbackLng: 'en', postProcessPassResolved, returnEmptyString: false,
+        resources: { en: { translation: { empty } } },
+      });
+      assert.equal(missing.t('empty', { name, defaultValue: '{{name}}은(는) 기본값' }), '사과는 기본값');
+    }
+
     await ko.changeLanguage('en');
     assert.equal(ko.t('deleted', { name }), 'Deleted 사과을(를)');
     assert.equal(ko.t('none', { name, defaultValue: '{{name}}은(는)' }), '사과은(는)');

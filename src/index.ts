@@ -1,7 +1,9 @@
 import { applyTo } from './dom.js';
 import { addWord, findEnding } from './ending.js';
+import { readHtml } from './html.js';
 import { isKorean } from './i18next.js';
-import { choose, LEADING_NOTATION, NOTATION } from './josa.js';
+import { choose, LEADING_NOTATION } from './josa.js';
+import { applyEdits, type Edit, TextRun } from './run.js';
 
 declare const __VERSION__: string;
 
@@ -11,15 +13,17 @@ export const version: string = __VERSION__;
 /**
  * 문장 속 `은(는)`, `을/를`, `(으)로` 같은 표기를 앞 단어에 맞는 조사로 바꾼다.
  * 앞 단어를 판별할 수 없으면 원래 표기를 그대로 둔다.
+ * HTML 문자열이면 태그의 속성값과 주석, `code`, `pre`, `script`, `style`, `textarea` 안은 바꾸지 않는다.
  *
  * @example fix('홍길동은(는) 사과을/를 샀습니다') // 홍길동은 사과를 샀습니다
  */
 export function fix(text: string): string {
   const input = text == null ? '' : String(text);
-  return input.replace(NOTATION, (notation: string, offset: number) => {
-    const ending = findEnding(input, offset);
-    return ending ? choose(notation, ending) : notation;
-  });
+  const edits: Edit[] = [];
+  const run = new TextRun();
+  readHtml(input, run, edits);
+  run.flush();
+  return applyEdits(input, edits);
 }
 
 /**
@@ -46,7 +50,9 @@ export function attach(word: string | number, josa: string): string {
   const notation = LEADING_NOTATION.exec(josa)?.[0];
   if (!notation) throw new TypeError(`josa-fix: 지원하지 않는 조사 표기입니다: ${josa}`);
 
-  const ending = findEnding(input);
+  const run = new TextRun();
+  readHtml(input, run);
+  const ending = findEnding(run.text);
   return input + (ending ? choose(notation, ending) : notation) + josa.slice(notation.length);
 }
 
@@ -54,7 +60,7 @@ export function attach(word: string | number, josa: string): string {
  * 잘못 판별되는 단어의 발음을 한글로 등록한다. 대소문자는 구분하지 않는다.
  *
  * @throws {TypeError} 발음이 한글로 끝나지 않을 때
- * @example addWords({ Qt: '큐트', LaTeX: '레이텍' })
+ * @example addWords({ LaTeX: '레이텍' }) // LaTeX를 → LaTeX을
  */
 export function addWords(words: Record<string, string>): void {
   for (const [word, reading] of Object.entries(words)) addWord(word, reading);

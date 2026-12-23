@@ -96,6 +96,17 @@ textarea {
 .screen { padding: .5rem 1.5rem; background: var(--field); }
 .screen p { padding-block: .9rem; }
 .screen p + p { border-top: 1px solid var(--rule); }
+.screen__form { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; }
+.screen input {
+  width: 9rem;
+  min-height: 2.75rem;
+  padding: .4rem .6rem;
+  color: inherit;
+  background: #fff;
+  border: 1px solid var(--green);
+  border-radius: 3px;
+  font: inherit;
+}
 .screen [data-josa-ignore] { color: var(--muted); }
 
 .table { overflow-x: auto; }

@@ -18,6 +18,11 @@ const CASES = [
   ['선택자로 제외', '<p class="skip">책은(는)</p><p>책은(는)</p>', '<p class="skip">책은(는)</p><p>책은</p>'],
   ['contenteditable="false"', '<p contenteditable="false">책은(는)</p>', '<p contenteditable="false">책은</p>'],
   ['표', '<table><tbody><tr><td>사과</td><td>책은(는)</td></tr></tbody></table>', '<table><tbody><tr><td>사과</td><td>책은</td></tr></tbody></table>'],
+  ['숨은 요소는 앞 단어가 아니고, 안쪽 문구는 바꾼다', '<p>사과<span hidden="">책은(는)</span>은(는)</p>', '<p>사과<span hidden="">책은</span>는</p>'],
+  ['CSS로 숨긴 글자', '<p>사과<span style="display: none">책은(는)</span>은(는)</p>', '<p>사과<span style="display: none">책은</span>는</p>'],
+  ['화면 밖에 둔 글자', '<p>사과<span style="position: absolute">책</span>은(는)</p>', '<p>사과<span style="position: absolute">책</span>는</p>'],
+  ['CSS로 이어 쓴 요소', '<div style="display: inline">사과</div>은(는)', '<div style="display: inline">사과</div>는'],
+  ['flex 안의 단어', '<p style="display: flex"><b>사과</b>은(는)</p>', '<p style="display: flex"><b>사과</b>는</p>'],
   ['화면에 보이는 태그 글자', '<p>&lt;b&gt;은(는) &amp;quot;은(는)</p>', '<p>&lt;b&gt;는 &amp;quot;은(는)</p>'],
 ];
 
@@ -30,8 +35,15 @@ const UNCHANGED = [
   ['input', '<input value="책은(는)" placeholder="책은(는)">'],
   ['value가 없는 option', '<select><option>책은(는)</option></select>'],
   ['contenteditable', '<div contenteditable="true"><p>책은(는)</p></div>'],
+  ['편집 영역 안의 위젯', '<div contenteditable="true"><p contenteditable="false">책은(는)</p></div>'],
+  ['role="textbox"', '<div role="textbox">책은(는)</div>'],
+  ['코드 편집기', '<div class="monaco-editor"><span>책은(는)</span></div><div class="ace_editor">책은(는)</div>'],
+  ['단어로 쓴 것인지 알 수 없는 버튼 뒤', '<p>사과<button>수정</button>은(는)</p>'],
   ['중첩된 제외 영역', '<div data-josa-ignore=""><p><b>책</b>은(는)</p></div>'],
   ['다른 문단의 단어', '<ul><li>사과</li><li>은(는)</li></ul>'],
+  ['CSS로 줄이 나뉜 단어', '<p><span style="display: block">사과</span>은(는)</p>'],
+  ['다음 요소로 이어지는 단어', '<p>사과/와<span>인</span> 길이/<b>가로</b> 이/가<code>격</code></p>'],
+  ['읽기 전용 CodeMirror 6', '<div class="cm-editor"><div>책은(는)</div></div>'],
   ['줄바꿈 뒤', '<p>사과<br>은(는)</p>'],
   ['이미지 뒤', '<p>사과<img alt="책">은(는)</p>'],
   ['입력란 뒤', '<p>사과<input>은(는)</p>'],
@@ -140,6 +152,7 @@ export function testApply(browserType) {
         pre.innerHTML = '<b>책은(는)</b>';
         JosaFix.apply(pre.firstChild);
         JosaFix.apply(null);
+        JosaFix.apply(document.querySelector('main'), { ignore: '  ' });
         return [p.textContent, fragment.textContent, pre.textContent];
       });
       assert.deepEqual(result, ['사과는', '책은', '책은(는)']);
@@ -181,12 +194,23 @@ export function testApply(browserType) {
       assert.equal(await page.textContent('#result'), '작가라고 길이/가로');
       assert.deepEqual(await josa(), ['라']);
 
+      await page.fill('#source', '홍길동은(는),사과을(를)');
+      assert.deepEqual(await josa(), ['은', '를']);
+      await page.fill('#source', '학교(으)로서점 작가(이)라고 이(가)');
+      assert.deepEqual(await josa(), ['로', '라']);
+      await page.fill('#source', '👨‍👩‍👧‍👦🇰🇷은(는)');
+      assert.deepEqual(await page.locator('.paper__cell').allTextContents(), ['👨‍👩‍👧‍👦', '🇰🇷', '은', '(', '는', ')']);
+
+      await page.fill('#screen input', '메모은(는)');
       const before = await page.innerHTML('#screen');
       await page.click('#apply');
       assert.match(await page.textContent('#screen'), /김하늘이 여행 사진\.zip을 공유/);
       assert.match(await page.textContent('#screen'), /책은\(는\)/);
+      await page.click('text=연필을 찜하기');
+      assert.equal(await page.textContent('#count'), '1');
+      assert.equal(await page.inputValue('#screen input'), '메모은(는)');
       await page.click('#apply');
-      assert.equal(await page.innerHTML('#screen'), before);
+      assert.equal(await page.innerHTML('#screen'), before.replace('>0<', '>1<'));
 
       assert.deepEqual(await page.locator('#sounds tr >> nth=1').locator('td').allTextContents(), ['서울', '서울은', '서울을', '서울로']);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);

@@ -6,7 +6,9 @@
 
 - `src/index.ts`: 공개 API 진입점. 여기서 export한 것이 전역 `JosaFix`와 npm 패키지에 그대로 노출됩니다.
 - `src/josa.ts`: 조사 목록과 표기 규칙
-- `src/ending.ts`: 앞 단어를 찾아 끝소리를 판별 (괄호, 따옴표, 태그, 숫자, 한글)
+- `src/run.ts`: 태그로 나뉜 조각을 이어 붙여 조사를 정하는 공통 처리. `fix`와 `apply`가 함께 씁니다.
+- `src/html.ts`: HTML 문자열을 읽어 `run.ts`에 넘김 (`fix`, `attach`)
+- `src/ending.ts`: 앞 단어를 찾아 끝소리를 판별 (괄호, 따옴표, 숫자, 한글)
 - `src/english.ts`: 영어 단어의 끝소리 규칙과 예외 단어
 - `src/dom.ts`: 화면 문구 변환. 제외 요소와 문단 경계 규칙
 - `src/i18next.ts`: i18next 후처리 플러그인. 요청한 언어가 아니라 문구가 실제로 나온 언어로 판단합니다.
